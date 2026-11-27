@@ -54,7 +54,7 @@ production: the model forgets HP, invents damage, and breaks the math. This proj
 
 ```bash
 npm install
-cp .env.example .env          # add OPENROUTER_API_KEY (or OPENAI_API_KEY)
+cp .env.example .env          # add your free OpenRouter API key
 
 # Start Postgres (or set DATABASE_URL to Neon/Supabase/Vercel Postgres)
 docker run -d --name dungeon-pg \
@@ -73,13 +73,13 @@ No `DATABASE_URL`? The app falls back to an in-memory store so you can still pla
 | Variable | Required | Purpose |
 | --- | --- | --- |
 | `DATABASE_URL` | production | Postgres connection string |
-| `OPENROUTER_API_KEY` | one AI key | OpenRouter (OpenAI-compatible) |
-| `OPENAI_API_KEY` | one AI key | Direct OpenAI fallback |
-| `AI_MODEL` | no | Defaults to `openai/gpt-4o-mini` on OpenRouter, `gpt-4o-mini` on OpenAI |
+| `OPENROUTER_API_KEY` | yes for AI | Free-tier OpenRouter key |
+| `AI_MODEL` | no | Free model id ending in `:free`; defaults to `nvidia/nemotron-3-ultra-550b-a55b:free` |
 | `APP_URL` | no | OpenRouter attribution header |
 
 Without an AI key the app still runs: narration uses a deterministic fallback and room/quest
-generation uses built-in templates.
+generation uses built-in templates. **Only free OpenRouter models are allowed** — a non-`:free`
+`AI_MODEL` is ignored and replaced with the free default.
 
 ## Scripts
 
@@ -112,8 +112,8 @@ All campaign routes enforce ownership via the `dm_session` httpOnly cookie.
 1. Push this repo to GitHub/GitLab.
 2. Create a Postgres database (Neon, Supabase, or Vercel Postgres) and copy the connection string.
 3. Import the repo into Vercel.
-4. Add environment variables: `DATABASE_URL`, `OPENROUTER_API_KEY` (or `OPENAI_API_KEY`),
-   `AI_MODEL` (optional), `APP_URL` (optional).
+4. Add environment variables: `DATABASE_URL`, `OPENROUTER_API_KEY` (free-tier),
+   `AI_MODEL` (optional free model), `APP_URL` (optional).
 5. Run `npm run db:push` against the production database (from your machine or CI).
 6. Deploy. `vercel.json` pins the Next.js framework and `iad1` region.
 

@@ -27,8 +27,8 @@ For the real production deployment, provision Postgres and AI keys as below.
 3. **Import** the repo in Vercel.
 4. **Add environment variables**:
    - `DATABASE_URL` — Postgres connection string
-   - `OPENROUTER_API_KEY` or `OPENAI_API_KEY`
-   - `AI_MODEL` — optional, e.g. `openai/gpt-4o-mini`
+   - `OPENROUTER_API_KEY` — free-tier OpenRouter key
+   - `AI_MODEL` — optional free model id ending in `:free` (default `nvidia/nemotron-3-ultra-550b-a55b:free`)
    - `APP_URL` — optional, used for OpenRouter attribution
 5. **Apply the schema** from your machine/CI:
    ```bash

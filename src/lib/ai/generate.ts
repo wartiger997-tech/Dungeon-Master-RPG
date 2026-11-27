@@ -1,6 +1,6 @@
 import { generateObject, streamText } from "ai";
 import { z } from "zod";
-import { getModel, hasAiProvider } from "./provider";
+import { getModel, getModelCandidates, hasAiProvider } from "./provider";
 import { DM_SYSTEM_PROMPT, stateBlock } from "./prompts";
 import { ROOM_THEMES, QUEST_TEMPLATES } from "@/lib/rules/content";
 import type { GameState, Npc } from "@/lib/rules/types";
@@ -63,31 +63,34 @@ export async function generateRoomDressing(state: GameState): Promise<RoomDressi
   };
   if (!hasAiProvider()) return fallback;
 
-  try {
-    const { object } = await generateObject({
-      model: getModel(),
-      schema: RoomSchema,
-      system: `${DM_SYSTEM_PROMPT}\nYou are designing the next room. Return JSON only.`,
-      prompt: `${stateBlock(state)}
+  for (const modelName of getModelCandidates()) {
+    try {
+      const { object } = await generateObject({
+        model: getModel(modelName),
+        schema: RoomSchema,
+        system: `${DM_SYSTEM_PROMPT}\nYou are designing the next room. Return JSON only.`,
+        prompt: `${stateBlock(state)}
 
 Design the next room the party discovers. Choose a themeId from: ${ROOM_THEMES.map(
-        (t) => `${t.id} (${t.name})`,
-      ).join(", ")}.
+          (t) => `${t.id} (${t.name})`,
+        ).join(", ")}.
 The geometry is generated separately by the engine; you only provide the fiction.
 Return a name, 2-4 sentence description, a short ambience phrase, and themeId.`,
-      temperature: 0.9,
-    });
+        temperature: 0.9,
+      });
 
-    const theme = ROOM_THEMES.find((t) => t.id === object.themeId) ?? fallbackTheme;
-    return {
-      name: object.name.trim().slice(0, 80),
-      description: object.description.trim().slice(0, 700),
-      ambience: object.ambience.trim().slice(0, 80),
-      themeId: theme.id,
-    };
-  } catch {
-    return fallback;
+      const theme = ROOM_THEMES.find((t) => t.id === object.themeId) ?? fallbackTheme;
+      return {
+        name: object.name.trim().slice(0, 80),
+        description: object.description.trim().slice(0, 700),
+        ambience: object.ambience.trim().slice(0, 80),
+        themeId: theme.id,
+      };
+    } catch {
+      // Try the next free model.
+    }
   }
+  return fallback;
 }
 
 export async function generateQuestDraft(state: GameState): Promise<QuestDraft> {
@@ -99,31 +102,34 @@ export async function generateQuestDraft(state: GameState): Promise<QuestDraft> 
   };
   if (!hasAiProvider()) return fallback;
 
-  try {
-    const { object } = await generateObject({
-      model: getModel(),
-      schema: QuestSchema,
-      system: `${DM_SYSTEM_PROMPT}\nYou are designing a quest. Return JSON only.`,
-      prompt: `${stateBlock(state)}
+  for (const modelName of getModelCandidates()) {
+    try {
+      const { object } = await generateObject({
+        model: getModel(modelName),
+        schema: QuestSchema,
+        system: `${DM_SYSTEM_PROMPT}\nYou are designing a quest. Return JSON only.`,
+        prompt: `${stateBlock(state)}
 
 Invent a new quest that fits the current fiction and the party's level (${state.level}).
 Return a title, a 1-2 sentence description, and 2-4 concise objectives.
 Objectives must be achievable through play (defeat, explore, talk, reach).`,
-      temperature: 0.9,
-    });
-    const objectives = object.objectives
-      .map((o) => o.trim().slice(0, 90))
-      .filter((o) => o.length >= 3)
-      .slice(0, 4);
-    if (objectives.length < 2) return fallback;
-    return {
-      title: object.title.trim().slice(0, 80),
-      description: object.description.trim().slice(0, 500),
-      objectives,
-    };
-  } catch {
-    return fallback;
+        temperature: 0.9,
+      });
+      const objectives = object.objectives
+        .map((o) => o.trim().slice(0, 90))
+        .filter((o) => o.length >= 3)
+        .slice(0, 4);
+      if (objectives.length < 2) continue;
+      return {
+        title: object.title.trim().slice(0, 80),
+        description: object.description.trim().slice(0, 500),
+        objectives,
+      };
+    } catch {
+      // Try the next free model.
+    }
   }
+  return fallback;
 }
 
 export function dialogueStream(state: GameState, npc: Npc, message: string) {

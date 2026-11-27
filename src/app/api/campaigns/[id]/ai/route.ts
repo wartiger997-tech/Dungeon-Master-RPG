@@ -17,7 +17,7 @@ import type { QuestObjective } from "@/lib/rules/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 const bodySchema = z.object({
   kind: z.enum(["narrate", "room", "quest", "dialogue"]),

@@ -113,10 +113,12 @@ There are no passwords in the MVP; accounts are a roadmap item.
 
 ## 7. AI provider abstraction
 
-`ai/provider.ts` builds one OpenAI-compatible client:
+`ai/provider.ts` builds one OpenAI-compatible client pointed at OpenRouter:
 
-* `OPENROUTER_API_KEY` → `https://openrouter.ai/api/v1`, model ids namespaced (`openai/gpt-4o-mini`).
-* `OPENAI_API_KEY` → direct OpenAI, bare model name.
+* `OPENROUTER_API_KEY` → `https://openrouter.ai/api/v1`.
+* **Free tier only**: model ids must end in `:free` (or be `openrouter/free`). A non-free
+  `AI_MODEL` is rejected and replaced with the free default.
+* Structured generation tries a short list of free models before falling back to templates.
 
 Structured output uses `generateObject` + zod. Streaming uses `streamText(...).toTextStreamResponse()`.
 Both are wrapped in try/catch with deterministic fallbacks, so a provider outage degrades the
