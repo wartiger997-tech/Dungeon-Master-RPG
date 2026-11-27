@@ -4,6 +4,8 @@ A browser-based dark-fantasy RPG where an **AI Dungeon Master** generates rooms,
 dialogue and combat narration on the fly — while a **deterministic TypeScript rules engine** owns
 every roll, hit point, turn order and level-up. The model is a storyteller, never a referee.
 
+**Live production:** https://dungeon-master-rpg.vercel.app
+
 Built with **Next.js 16 · React 19 · Framer Motion · React Three Fiber · Canvas 2D · Vercel AI SDK 7 · Drizzle ORM · PostgreSQL**.
 
 ---
