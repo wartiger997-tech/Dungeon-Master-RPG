@@ -2,12 +2,23 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { HERO_CLASSES } from "@/lib/rules/content";
 import type { HeroClassId } from "@/lib/rules/types";
 import type { CampaignSummary } from "@/lib/view-types";
+import GameIcon, { type IconName } from "@/components/ui/GameIcon";
+import Dice3D from "@/components/ui/Dice3D";
+import { EASE, Stagger, StaggerItem } from "@/components/ui/Motion";
+
+const CLASS_ICON: Record<HeroClassId, IconName> = {
+  fighter: "shield",
+  rogue: "sword",
+  mage: "staff",
+};
 
 export default function HomePanel() {
   const router = useRouter();
+  const reduce = useReducedMotion();
   const [name, setName] = useState("The Sunken Crypt");
   const [heroName, setHeroName] = useState("");
   const [seed, setSeed] = useState("");
@@ -64,16 +75,23 @@ export default function HomePanel() {
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]">
-      <section className="panel p-5 sm:p-7">
-        <div className="mb-5 flex items-center justify-between">
+      <motion.section
+        initial={reduce ? undefined : { opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.55, ease: EASE }}
+        className="panel relative overflow-hidden p-5 sm:p-7"
+      >
+        <div className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-gold/10 blur-3xl" />
+
+        <div className="relative mb-5 flex items-center justify-between">
           <div>
-            <p className="chip mb-2">New descent</p>
+            <p className="chip mb-2 border-gold/30 bg-gold/5 text-gold">New descent</p>
             <h2 className="font-display text-2xl text-gold-soft">Forge a character</h2>
           </div>
-          <span className="text-3xl">🎲</span>
+          <Dice3D size={52} />
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="relative grid gap-4 sm:grid-cols-2">
           <label className="block">
             <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#8f85ad]">
               Campaign name
@@ -100,43 +118,58 @@ export default function HomePanel() {
           </label>
         </div>
 
-        <div className="mt-5">
+        <div className="relative mt-5">
           <span className="mb-2 block text-xs font-semibold uppercase tracking-wider text-[#8f85ad]">
             Choose a class
           </span>
-          <div className="grid gap-3 sm:grid-cols-3">
+          <Stagger className="grid gap-3 sm:grid-cols-3" delay={0.05}>
             {(Object.keys(HERO_CLASSES) as HeroClassId[]).map((id) => {
               const c = HERO_CLASSES[id];
               const active = heroClass === id;
               return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setHeroClass(id)}
-                  className={`rounded-xl border p-3 text-left transition ${
-                    active
-                      ? "border-gold/70 bg-gold/10 shadow-[0_0_0_3px_rgba(214,168,79,0.12)]"
-                      : "border-edge bg-black/20 hover:border-[#443a6b]"
-                  }`}
-                >
-                  <div className="mb-1 flex items-center justify-between">
-                    <span className="text-xl">{c.sprite}</span>
-                    {active && <span className="text-xs text-gold">✓</span>}
-                  </div>
-                  <p className="font-display text-sm" style={{ color: c.color }}>
-                    {c.name}
-                  </p>
-                  <p className="mt-1 text-[11px] leading-snug text-[#8f85ad]">{c.tagline}</p>
-                  <p className="mt-2 text-[10px] uppercase tracking-wide text-[#6f668c]">
-                    {c.hp} HP · AC {c.ac} · {c.speed} speed
-                  </p>
-                </button>
+                <StaggerItem key={id} className="h-full">
+                  <motion.button
+                    type="button"
+                    onClick={() => setHeroClass(id)}
+                    whileHover={reduce ? undefined : { y: -3 }}
+                    whileTap={reduce ? undefined : { scale: 0.98 }}
+                    className={`relative h-full w-full overflow-hidden rounded-xl border p-3 text-left transition-colors ${
+                      active
+                        ? "border-gold/60 bg-gold/10"
+                        : "border-edge bg-black/20 hover:border-[#443a6b]"
+                    }`}
+                  >
+                    {active && (
+                      <motion.span
+                        layoutId="class-selected"
+                        className="pointer-events-none absolute inset-0 rounded-xl border-2 border-gold/70 shadow-[0_0_0_3px_rgba(214,168,79,0.12)]"
+                        transition={{ type: "spring", stiffness: 320, damping: 30 }}
+                      />
+                    )}
+                    <div className="relative mb-1 flex items-center justify-between">
+                      <span
+                        className="grid h-9 w-9 place-items-center rounded-lg border bg-black/25"
+                        style={{ borderColor: `${c.color}55` }}
+                      >
+                        <GameIcon name={CLASS_ICON[id]} size={26} />
+                      </span>
+                      {active && <span className="text-xs text-gold">✓</span>}
+                    </div>
+                    <p className="relative font-display text-sm" style={{ color: c.color }}>
+                      {c.name}
+                    </p>
+                    <p className="relative mt-1 text-[11px] leading-snug text-[#8f85ad]">{c.tagline}</p>
+                    <p className="relative mt-2 text-[10px] uppercase tracking-wide text-[#6f668c]">
+                      {c.hp} HP · AC {c.ac} · {c.speed} speed
+                    </p>
+                  </motion.button>
+                </StaggerItem>
               );
             })}
-          </div>
+          </Stagger>
         </div>
 
-        <div className="mt-5 grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
+        <div className="relative mt-5 grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
           <label className="block">
             <span className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#8f85ad]">
               Seed <span className="normal-case text-[#5f5779]">(optional, deterministic)</span>
@@ -149,71 +182,107 @@ export default function HomePanel() {
               placeholder="e.g. crypt-001"
             />
           </label>
-          <button className="btn btn-primary h-[38px] px-5" onClick={begin} disabled={busy}>
+          <motion.button
+            className="btn btn-primary group relative h-[38px] overflow-hidden px-5"
+            onClick={begin}
+            disabled={busy}
+            whileHover={reduce ? undefined : { y: -1 }}
+            whileTap={reduce ? undefined : { scale: 0.98 }}
+          >
+            <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/40 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
             {busy ? "Opening the gate…" : "Begin descent →"}
-          </button>
+          </motion.button>
         </div>
 
-        {error && (
-          <p className="mt-3 rounded-lg border border-blood/40 bg-blood/10 px-3 py-2 text-sm text-[#f0a9a7]">
-            {error}
-          </p>
-        )}
+        <AnimatePresence>
+          {error && (
+            <motion.p
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              className="relative mt-3 overflow-hidden rounded-lg border border-blood/40 bg-blood/10 px-3 py-2 text-sm text-[#f0a9a7]"
+            >
+              {error}
+            </motion.p>
+          )}
+        </AnimatePresence>
 
-        <p className="mt-4 text-[11px] leading-relaxed text-[#6f668c]">
-          The AI writes the story. The engine rolls the dice. Every hit, miss, and hit point is
-          resolved by deterministic TypeScript — the model can never edit your character sheet.
+        <p className="relative mt-4 text-[11px] leading-relaxed text-[#6f668c]">
+          <span className="text-gold">Deterministic core.</span> Seeded RNG, server-authoritative
+          combat, zod-validated actions, and Postgres save states. The model is a narrator, not a
+          referee.
         </p>
-      </section>
+      </motion.section>
 
-      <section className="panel flex flex-col p-5 sm:p-6">
+      <motion.section
+        initial={reduce ? undefined : { opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.55, delay: 0.08, ease: EASE }}
+        className="panel flex flex-col p-5 sm:p-6"
+      >
         <div className="mb-4 flex items-center justify-between">
           <h2 className="font-display text-xl text-gold-soft">Continue</h2>
           <span className="chip">{campaigns.length} saved</span>
         </div>
 
         {loadingList ? (
-          <p className="text-sm text-[#8f85ad]">Reading the archives…</p>
+          <div className="flex flex-col gap-2">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="h-16 animate-pulse rounded-xl border border-edge bg-black/20" />
+            ))}
+          </div>
         ) : campaigns.length === 0 ? (
           <div className="panel-tight flex flex-1 flex-col items-center justify-center gap-2 p-8 text-center">
-            <span className="text-3xl opacity-60">🕯️</span>
+            <GameIcon name="scroll" size={54} className="opacity-70" />
             <p className="text-sm text-[#8f85ad]">No campaigns yet. The dark is waiting.</p>
           </div>
         ) : (
-          <ul className="scroll-thin flex max-h-[430px] flex-col gap-2 overflow-auto pr-1">
-            {campaigns.map((c) => (
-              <li key={c.id}>
-                <div className="group flex items-center gap-3 rounded-xl border border-edge bg-black/20 p-3 transition hover:border-[#443a6b]">
-                  <button
-                    className="min-w-0 flex-1 text-left"
-                    onClick={() => router.push(`/play/${c.id}`)}
-                  >
-                    <p className="truncate font-display text-sm text-[#e8e3f2]">{c.name}</p>
-                    <p className="truncate text-[11px] text-[#8f85ad]">
-                      {c.location} · Level {c.level} · {c.phase}
-                    </p>
-                  </button>
-                  <button
-                    className="btn btn-ghost px-2 py-1 text-[11px] text-[#8f85ad] opacity-0 transition group-hover:opacity-100"
-                    onClick={() => remove(c.id)}
-                    title="Delete campaign"
-                  >
-                    ✕
-                  </button>
-                  <button
-                    className="btn px-3 py-1 text-[11px]"
-                    onClick={() => router.push(`/play/${c.id}`)}
-                  >
-                    Resume
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
+          <motion.ul layout className="scroll-thin flex max-h-[430px] flex-col gap-2 overflow-auto pr-1">
+            <AnimatePresence initial={false}>
+              {campaigns.map((c) => (
+                <motion.li
+                  key={c.id}
+                  layout
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.97 }}
+                  transition={{ duration: 0.25 }}
+                >
+                  <div className="group flex items-center gap-3 rounded-xl border border-edge bg-black/20 p-3 transition hover:border-[#443a6b] hover:bg-black/30">
+                    <button
+                      className="min-w-0 flex-1 text-left"
+                      onClick={() => router.push(`/play/${c.id}`)}
+                    >
+                      <p className="truncate font-display text-sm text-[#e8e3f2]">{c.name}</p>
+                      <p className="truncate text-[11px] text-[#8f85ad]">
+                        {c.location} · Level {c.level} · {c.phase}
+                      </p>
+                    </button>
+                    <button
+                      className="btn btn-ghost px-2 py-1 text-[11px] text-[#8f85ad] opacity-0 transition group-hover:opacity-100"
+                      onClick={() => remove(c.id)}
+                      title="Delete campaign"
+                    >
+                      ✕
+                    </button>
+                    <motion.button
+                      className="btn px-3 py-1 text-[11px]"
+                      onClick={() => router.push(`/play/${c.id}`)}
+                      whileHover={reduce ? undefined : { scale: 1.04 }}
+                      whileTap={reduce ? undefined : { scale: 0.96 }}
+                    >
+                      Resume
+                    </motion.button>
+                  </div>
+                </motion.li>
+              ))}
+            </AnimatePresence>
+          </motion.ul>
         )}
 
         <div className="mt-auto pt-5">
-          <div className="panel-tight p-3">
+          <div className="panel-tight flex items-start gap-3 p-3">
+            <GameIcon name="d20" size={34} className="shrink-0" />
             <p className="text-[11px] leading-relaxed text-[#8f85ad]">
               <span className="text-gold">Deterministic core.</span> Seeded RNG, server-authoritative
               combat, zod-validated actions, and Postgres save states. The model is a narrator, not
@@ -221,7 +290,7 @@ export default function HomePanel() {
             </p>
           </div>
         </div>
-      </section>
+      </motion.section>
     </div>
   );
 }

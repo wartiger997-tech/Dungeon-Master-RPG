@@ -4,7 +4,7 @@ A browser-based dark-fantasy RPG where an **AI Dungeon Master** generates rooms,
 dialogue and combat narration on the fly — while a **deterministic TypeScript rules engine** owns
 every roll, hit point, turn order and level-up. The model is a storyteller, never a referee.
 
-Built with **Next.js 16 · React 19 · Canvas 2D · Vercel AI SDK 7 · Drizzle ORM · PostgreSQL**.
+Built with **Next.js 16 · React 19 · Framer Motion · React Three Fiber · Canvas 2D · Vercel AI SDK 7 · Drizzle ORM · PostgreSQL**.
 
 ---
 
@@ -47,6 +47,7 @@ production: the model forgets HP, invents damage, and breaks the math. This proj
   active-turn glow.
 - **Postgres saves** with guest sessions; in-memory fallback for zero-config local demos.
 - **Responsive UI** — desktop three-column layout, mobile-friendly stacking.
+- **Motion & 3D** — Framer Motion page/element transitions, a live WebGL d20 scene (React Three Fiber), custom 3D-styled SVG icon set, animated HP/XP bars, tab underlines and toasts.
 - **Tested core** — 12 Vitest cases covering determinism, connectivity, movement, combat, XP and rooms.
 
 ## Quick start
@@ -90,6 +91,9 @@ npm test           # Vitest rules-engine suite
 npm run db:push    # apply Drizzle schema
 ```
 
+> The build uses `next build --webpack`. Next 16's Turbopack currently panics while tracing the
+> three.js module graph; webpack builds cleanly and is what Vercel runs via `vercel.json`.
+
 ## API
 
 | Method | Route | Purpose |
@@ -122,8 +126,10 @@ client uses a small pooled connection (`max: 4`).
 src/
   app/                 Next.js App Router (landing, play, API routes)
   components/
-    home/              new-game + continue UI
+    home/              new-game + continue UI (motion + 3D hero scene)
     game/              GameClient, Canvas renderer, sidebar
+    three/             WebGL d20 scene (React Three Fiber)
+    ui/                icons, ambient background, motion primitives
   lib/
     rules/             pure deterministic engine (types, rng, dice, map, combat, content)
     ai/                provider, prompts, structured generation, streaming

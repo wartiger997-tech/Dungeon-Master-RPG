@@ -3,6 +3,7 @@
 ## Shipped (v1.0)
 
 - [x] Next.js 16 + React 19 + TypeScript strict mode
+- [x] Framer Motion transitions, WebGL d20 scene, custom 3D-styled SVG assets
 - [x] Canvas 2D renderer with HiDPI, fog of war, highlights, HP bars
 - [x] Deterministic seeded RNG and pure rules engine
 - [x] Grid movement, BFS pathfinding, line of sight, occupancy
